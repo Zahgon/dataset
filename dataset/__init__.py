@@ -58,15 +58,4 @@ def connect(
     .. _DB connection timeout: https://docs.sqlalchemy.org/en/latest/core/pooling.html#setting-pool-recycle
     .. _list of PRAGMAs here: https://www.sqlite.org/pragma.html
     """
-    if url is None:
-        url = os.environ.get("DATABASE_URL", "sqlite://")
-
-    return Database(
-        url,
-        schema=schema,
-        engine_kwargs=engine_kwargs,
-        ensure_schema=ensure_schema,
-        row_type=row_type,
-        sqlite_wal_mode=sqlite_wal_mode,
-        on_connect_statements=on_connect_statements,
-    )
+    pass

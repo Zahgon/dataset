@@ -72,8 +72,7 @@ class Database:
             # reference:
             # https://stackoverflow.com/questions/9671490/how-to-set-sqlite-pragma-statements-with-sqlalchemy
             # https://stackoverflow.com/a/7831210/1890086
-            for statement in on_connect_statements:
-                dbapi_con.execute(statement)
+            pass
 
         if self.is_sqlite and parsed_url.path != "" and sqlite_wal_mode:
             # we only enable WAL mode for sqlite databases that are not in-memory
@@ -91,52 +90,38 @@ class Database:
     @property
     def executable(self) -> Connection:
         """Connection against which statements will be executed."""
-        with self.lock:
-            tid = threading.get_ident()
-            if tid not in self.connections:
-                if self.engine is None:
-                    raise RuntimeError("Database is closed")
-                self.connections[tid] = self.engine.connect()
-            return self.connections[tid]
+        pass
 
     @property
     def op(self) -> Operations:
         """Get an alembic operations context."""
-        ctx = MigrationContext.configure(self.executable)
-        return Operations(ctx)
+        pass
 
     @property
     def inspect(self) -> Inspector:
         """Get a SQLAlchemy inspector."""
-        return inspect(self.executable)
+        pass
 
     def has_table(self, name: str) -> bool:
-        return self.inspect.has_table(name, schema=self.schema)
+        pass
 
     @property
     def metadata(self) -> MetaData:
         """Return a SQLAlchemy schema cache object."""
-        return MetaData(schema=self.schema)
+        pass
 
     @property
     def in_transaction(self) -> bool:
         """Check if this database is in a transactional context."""
-        if not hasattr(self.local, "tx"):
-            return False
-        return len(self.local.tx) > 0
+        pass
 
     def _release_connection(self) -> None:
         """Close and release the current thread's connection back to the pool."""
-        with self.lock:
-            tid = threading.get_ident()
-            conn = self.connections.pop(tid, None)
-            if conn is not None:
-                conn.close()
+        pass
 
     def _flush_tables(self) -> None:
         """Clear the table metadata after transaction rollbacks."""
-        for table in self._tables.values():
-            table._table = None
+        pass
 
     def _auto_commit(self) -> None:
         """Commit pending changes when not in an explicit transaction.
@@ -146,52 +131,28 @@ class Database:
         after each write operation when the user has not started an
         explicit transaction via ``begin()``/``with db:``.
         """
-        if not self.in_transaction:
-            self.executable.commit()
+        pass
 
     def begin(self) -> None:
         """Enter a transaction explicitly.
 
         No data will be written until the transaction has been committed.
         """
-        if not hasattr(self.local, "tx"):
-            self.local.tx = []
-        if not self.executable.in_transaction():
-            # No active transaction; start an explicit one (master semantics).
-            self.local.tx.append(self.executable.begin())
-        else:
-            # An autobegin transaction is already active (e.g., from a read);
-            # track the nesting depth without starting a second transaction.
-            self.local.tx.append(True)
+        pass
 
     def commit(self) -> None:
         """Commit the current transaction.
 
         Make all statements executed since the transaction was begun permanent.
         """
-        if hasattr(self.local, "tx") and self.local.tx:
-            tx = self.local.tx.pop()
-            if not self.local.tx:
-                if tx is not True:
-                    tx.commit()
-                else:
-                    self.executable.commit()
-                self._release_connection()
+        pass
 
     def rollback(self) -> None:
         """Roll back the current transaction.
 
         Discard all statements executed since the transaction was begun.
         """
-        if hasattr(self.local, "tx") and self.local.tx:
-            tx = self.local.tx.pop()
-            if not self.local.tx:
-                if tx is not True:
-                    tx.rollback()
-                else:
-                    self.executable.rollback()
-                self._release_connection()
-            self._flush_tables()
+        pass
 
     def __enter__(self) -> "Database":
         """Start a transaction."""
@@ -218,24 +179,17 @@ class Database:
         This should be called when the database is no longer needed,
         especially in multi-threaded or connection-pooled setups.
         """
-        with self.lock:
-            for conn in self.connections.values():
-                conn.close()
-            self.connections.clear()
-        if self.engine is not None:
-            self.engine.dispose()
-        self._tables = {}
-        self.engine = None
+        pass
 
     @property
     def tables(self) -> list[str]:
         """Get a listing of all tables that exist in the database."""
-        return self.inspect.get_table_names(schema=self.schema)
+        pass
 
     @property
     def views(self) -> list[str]:
         """Get a listing of all views that exist in the database."""
-        return self.inspect.get_view_names(schema=self.schema)
+        pass
 
     def __contains__(self, table_name: str) -> bool:
         """Check if the given table name exists in the database."""
@@ -282,21 +236,7 @@ class Database:
             table5 = db.create_table('population5',
                                      primary_id=False)
         """
-        assert not isinstance(primary_type, str), (
-            "Text-based primary_type support is dropped, use db.types."
-        )
-        table_name = normalize_table_name(table_name)
-        with self.lock:
-            if table_name not in self._tables:
-                self._tables[table_name] = Table(
-                    self,
-                    table_name,
-                    primary_id=primary_id,
-                    primary_type=primary_type,
-                    primary_increment=primary_increment,
-                    auto_create=True,
-                )
-            return self._tables[table_name]
+        pass
 
     def load_table(self, table_name: str) -> Table:
         """Load a table.
@@ -310,11 +250,7 @@ class Database:
 
             table = db.load_table('population')
         """
-        table_name = normalize_table_name(table_name)
-        with self.lock:
-            if table_name not in self._tables:
-                self._tables[table_name] = Table(self, table_name)
-            return self._tables[table_name]
+        pass
 
     def get_table(
         self,
@@ -332,11 +268,7 @@ class Database:
             # you can also use the short-hand syntax:
             table = db['population']
         """
-        if not self.ensure_schema:
-            return self.load_table(table_name)
-        return self.create_table(
-            table_name, primary_id, primary_type, primary_increment
-        )
+        pass
 
     def __getitem__(self, table_name: str) -> Table:
         """Get a given table."""
@@ -344,7 +276,7 @@ class Database:
 
     def _ipython_key_completions_(self) -> list[str]:
         """Completion for table names with IPython."""
-        return self.tables
+        pass
 
     def query(self, query: str | Executable, **kwargs: Any) -> ResultIter:
         """Run a statement on the database directly.
@@ -366,16 +298,7 @@ class Database:
 
         The returned iterator will yield each result sequentially.
         """
-        if isinstance(query, str):
-            query = text(query)
-        _step = kwargs.pop("_step", QUERY_STEP)
-        if _step is False or _step == 0:
-            _step = None
-        if kwargs:
-            rp = self.executable.execute(query, kwargs)
-        else:
-            rp = self.executable.execute(query)
-        return ResultIter(rp, row_type=self.row_type, step=_step)
+        pass
 
     def __repr__(self) -> str:
         """Text representation contains the URL."""

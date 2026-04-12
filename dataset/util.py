@@ -41,7 +41,7 @@ row_factory: RowFactory = OrderedDict
 
 
 def convert_row(factory: RowFactory, row: Row[Any]) -> OutRow:
-    return factory(row._mapping.items())  # type: ignore[arg-type]
+    pass
 
 
 class DatasetError(Exception):
@@ -56,11 +56,7 @@ def iter_result_proxy(
     rp: ResultProxy[Any], step: int | None = None
 ) -> Iterator[Row[Any]]:
     """Iterate over the ResultProxy."""
-    while True:
-        chunk = rp.fetchall() if step is None else rp.fetchmany(size=step)
-        if not chunk:
-            break
-        yield from chunk
+    pass
 
 
 def make_sqlite_url(
@@ -79,26 +75,7 @@ def make_sqlite_url(
     # https://docs.python.org/3/library/sqlite3.html#sqlite3.connect
     # and
     # https://www.sqlite.org/uri.html
-    params: dict[str, Any] = {}
-    if cache:
-        assert cache in ("shared", "private")
-        params["cache"] = cache
-    if timeout:
-        # Note: if timeout is None, it uses the default timeout
-        params["timeout"] = timeout
-    if mode:
-        assert mode in ("ro", "rw", "rwc")
-        params["mode"] = mode
-    if nolock:
-        params["nolock"] = 1
-    if immutable:
-        params["immutable"] = 1
-    if not check_same_thread:
-        params["check_same_thread"] = "false"
-    if not params:
-        return "sqlite:///" + path
-    params["uri"] = "true"
-    return "sqlite:///file:" + path + "?" + urlencode(params)
+    pass
 
 
 class ResultIter(Iterator[OutRow]):
@@ -139,70 +116,37 @@ class ResultIter(Iterator[OutRow]):
         return self
 
     def close(self) -> None:
-        if self.result_proxy is not None:
-            self.result_proxy.close()
-        if self._conn is not None:
-            self._conn.close()
-            self._conn = None
+        pass
 
 
 def ensure_strings(value: str | Iterable[str] | None) -> list[str]:
     """Normalize a string-or-list-of-strings argument to a list."""
-    if value is None:
-        return []
-    if isinstance(value, str):
-        return [value]
-    return list(value)
+    pass
 
 
 def normalize_column_name(name: str) -> str:
     """Check if a string is a reasonable thing to use as a column name."""
-    if not isinstance(name, str):
-        raise ValueError(f"{name!r} is not a valid column name.")
-
-    # limit to 63 characters
-    name = name.strip()[:63]
-    # column names can be 63 *bytes* max in postgresql
-    if isinstance(name, str):
-        while len(name.encode("utf-8")) >= 64:
-            name = name[: len(name) - 1]
-
-    if not len(name) or "." in name or "-" in name:
-        raise ValueError(f"{name!r} is not a valid column name.")
-    return name
+    pass
 
 
 def normalize_column_key(name: str | None) -> str | None:
     """Return a comparable column name."""
-    if name is None or not isinstance(name, str):
-        return None
-    return name.upper().strip().replace(" ", "")
+    pass
 
 
 def normalize_table_name(name: str) -> str:
     """Check if the table name is obviously invalid."""
-    if not isinstance(name, str):
-        raise ValueError(f"Invalid table name: {name!r}")
-    name = name.strip()[:63]
-    if not len(name):
-        raise ValueError(f"Invalid table name: {name!r}")
-    return name
+    pass
 
 
 def safe_url(url: str) -> str:
     """Remove password from printed connection URLs."""
-    parsed = urlparse(url)
-    if parsed.password is not None:
-        pwd = f":{parsed.password}@"
-        url = url.replace(pwd, ":*****@")
-    return url
+    pass
 
 
 def index_name(table: str, columns: list[str]) -> str:
     """Generate an artificial index name."""
-    sig = "||".join(columns)
-    key = sha1(sig.encode("utf-8")).hexdigest()[:16]
-    return f"ix_{table}_{key}"
+    pass
 
 
 def pad_chunk_columns(
@@ -210,7 +154,4 @@ def pad_chunk_columns(
 ) -> list[MutableRow]:
     """Given a set of items to be inserted, make sure they all have the
     same columns by padding columns with None if they are missing."""
-    for record in chunk:
-        for column in columns:
-            record.setdefault(column, None)
-    return chunk
+    pass

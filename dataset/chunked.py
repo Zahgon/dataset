@@ -29,12 +29,10 @@ class _Chunker:
         self.callback: _Callback | None = callback
 
     def flush(self) -> None:
-        self.queue.clear()
+        pass
 
     def _queue_add(self, item: WriteRow) -> None:
-        self.queue.append(dict(item))
-        if len(self.queue) >= self.chunksize:
-            self.flush()
+        pass
 
     def __enter__(self) -> "_Chunker":
         return self
@@ -64,17 +62,10 @@ class ChunkedInsert(_Chunker):
         super().__init__(table, chunksize, callback)
 
     def insert(self, item: WriteRow) -> None:
-        self.fields.update(item.keys())
-        super()._queue_add(item)
+        pass
 
     def flush(self) -> None:
-        for item in self.queue:
-            for field in self.fields:
-                item[field] = item.get(field)
-        if self.callback is not None:
-            self.callback(self.queue)
-        self.table.insert_many(self.queue)
-        super().flush()
+        pass
 
 
 class ChunkedUpdate(_Chunker):
@@ -99,12 +90,7 @@ class ChunkedUpdate(_Chunker):
         super().__init__(table, chunksize, callback)
 
     def update(self, item: WriteRow) -> None:
-        super()._queue_add(item)
+        pass
 
     def flush(self) -> None:
-        if self.callback is not None:
-            self.callback(self.queue)
-        self.queue.sort(key=dict.keys)
-        for _fields, items in itertools.groupby(self.queue, key=dict.keys):
-            self.table.update_many(list(items), self.keys)
-        super().flush()
+        pass
